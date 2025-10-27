@@ -84,8 +84,6 @@ def field(
                 self.unbound_method = method
 
         def __set_name__(self, owner, name):
-            if not hasattr(owner, _FIELDS_INFO_ATTRIBUTE_WRITE):
-                setattr(owner, _FIELDS_INFO_ATTRIBUTE_WRITE, {})
 
             field_info = FieldInfo(name=name, meta=meta, out=out)
             getattr(owner, _FIELDS_INFO_ATTRIBUTE_WRITE)[name] = field_info
@@ -103,15 +101,6 @@ def field(
             """Returns a wrapper for method that calls processors on its result"""
             if not out:
                 return method
-            if inspect.iscoroutinefunction(method):
-
-                async def processed(*args, **kwargs):
-                    return self._process(await method(*args, **kwargs))
-
-            else:
-
-                def processed(*args, **kwargs):
-                    return self._process(method(*args, **kwargs))
 
             return wraps(method)(processed)
 

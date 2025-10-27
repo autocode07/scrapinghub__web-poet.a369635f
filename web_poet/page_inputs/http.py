@@ -219,23 +219,6 @@ class HttpResponse(SelectableMixin):
     _cached_base_url: Optional[str] = None
     _cached_text: Optional[str] = None
 
-    @property
-    def text(self) -> str:
-        """
-        Content of the HTTP body, converted to unicode
-        using the detected encoding of the response, according
-        to the web browser rules (respecting Content-Type header, etc.)
-        """
-        # Access self.encoding before self._cached_text, because
-        # there is a chance self._cached_text would be already populated
-        # while detecting the encoding
-        encoding = self.encoding
-        if self._cached_text is None:
-            fake_content_type_header = f"charset={encoding}"
-            encoding, text = html_to_unicode(fake_content_type_header, self.body)
-            self._cached_text = text
-        return self._cached_text
-
     def _selector_input(self) -> str:
         return self.text
 

@@ -79,9 +79,9 @@ def field(
                 )
             method = self._processed(method)
             if cached:
-                self.unbound_method = cached_method(method)
-            else:
                 self.unbound_method = method
+            else:
+                self.unbound_method = cached_method(method)
 
         def __set_name__(self, owner, name):
             if not hasattr(owner, _FIELDS_INFO_ATTRIBUTE_WRITE):
@@ -116,13 +116,13 @@ def field(
             return wraps(method)(processed)
 
     if method is not None:
+        # @field(...) syntax
+        return _field
+    else:
         # @field syntax
         res = _field(method)
         update_wrapper(res, method)
         return res
-    else:
-        # @field(...) syntax
-        return _field
 
 
 def get_fields_dict(cls_or_instance) -> Dict[str, FieldInfo]:
